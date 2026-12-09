@@ -1,0 +1,219 @@
+[gd_scene load_steps=6 format=3 uid="uid://main_menu_scene"]
+
+[ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
+
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 1
+background_color = Color(0.03, 0.045, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.68, 0.88, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.38
+glow_bloom = 0.06
+glow_hdr_threshold = 1.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.024, 0.034, 0.064, 1)
+metallic = 0.65
+roughness = 0.25
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(50, 50)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.03, 0.06, 0.14, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.85, 1, 0.78)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 24.0
+content_margin_top = 22.0
+content_margin_right = 24.0
+content_margin_bottom = 22.0
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_menu")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.02, 0)
+mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("StandardMaterial3D_floor")
+
+[node name="ShowcaseStage" type="Node3D" parent="."]
+position = Vector3(1.45, 0, 0)
+rotation = Vector3(0, -0.58, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(-1.25, 1.72, 5.45)
+rotation = Vector3(-0.17, -0.31, 0)
+fov = 48.0
+current = true
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+position = Vector3(4, 7, 5)
+rotation = Vector3(-0.68, 0.45, 0)
+light_color = Color(0.95, 0.96, 1, 1)
+light_energy = 1.65
+shadow_enabled = true
+
+[node name="NeonLight" type="OmniLight3D" parent="."]
+position = Vector3(3.6, 3.8, -2.5)
+light_color = Color(0.55, 0.85, 1, 1)
+light_energy = 2.8
+omni_range = 16.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="MenuCard" type="PanelContainer" parent="UI"]
+offset_left = 44.0
+offset_top = 20.0
+offset_right = 468.0
+offset_bottom = 702.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="UI/MenuCard"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 38
+text = "ROBO RACERS"
+
+[node name="Subtitle" type="Label" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+text = "FUTURE DRIVE  //  F1 GRAND PRIX EDITION"
+
+[node name="Spacer1" type="Control" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 8)
+
+[node name="SelectedCarLabel" type="Label" parent="UI/MenuCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "ACTIVE CHASSIS: APEX-01 CYBERION"
+
+[node name="RecordsLabel" type="Label" parent="UI/MenuCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.86, 0.96, 1)
+theme_override_font_sizes/font_size = 13
+text = "BEST LAP: --:--.--  |  BEST RACE: --:--.--"
+
+[node name="Spacer2" type="Control" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 6)
+
+[node name="RaceBtn" type="Button" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "PLAY GRAND PRIX RACE"
+
+[node name="MultiplayerBtn" type="Button" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+text = "ONLINE MULTIPLAYER (FRIENDS)"
+
+[node name="FreeRoamBtn" type="Button" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "OPEN-WORLD FREE ROAM"
+
+[node name="GarageBtn" type="Button" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "CAR SELECTION GARAGE"
+
+[node name="ConfigRow" type="HBoxContainer" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LapsBtn" type="Button" parent="UI/MenuCard/VBox/ConfigRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+text = "LAPS: 3"
+
+[node name="AIBtn" type="Button" parent="UI/MenuCard/VBox/ConfigRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 36)
+text = "OPPONENTS: 3 AI"
+
+[node name="ThemeBtn" type="Button" parent="UI/MenuCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+text = "THEME: NEO-TOKYO NIGHT GP"
+
+[node name="ControlsBtn" type="Button" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+text = "F1 RULES & HOW TO SHARE"
+
+[node name="QuitBtn" type="Button" parent="UI/MenuCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+text = "QUIT"
+
+[node name="ControlsPanel" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -620.0
+offset_top = -380.0
+offset_right = -36.0
+offset_bottom = -36.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ControlsText" type="Label" parent="UI/ControlsPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "ROBO RACERS — F1 GRAND PRIX & ONLINE GUIDE
+
+ACTUAL F1 RACE RULES:
+• 5 RED LIGHTS START: Wait for LIGHTS OUT! Throttle early = +5.0s Jump Start Penalty.
+• TRACK LIMITS: Leaving curb edge 3 times (1/3, 2/3, 3/3) = +5s Time Penalty.
+• DRS ZONES: Follow within 32m of a car ahead on straights for +18 km/h DRS!
+• ERS & EMP: Drift (Space) charges Boost (Shift); [E] fires 16m EMP Shockwave.
+• CHECKERED FLAG: 1st finisher triggers 15s countdown; ranked by Time + Penalties!
+
+PLAY ONLINE WITH FRIENDS (6-LETTER ROOM CODE):
+1. Click ONLINE MULTIPLAYER (FRIENDS) -> CREATE ONLINE ROOM -> share the 6-letter Code.
+2. Friends paste the relay URL/link & enter the 6-letter Code (or play directly in browser!).
+
+CONTROLS: W/S Drive & Brake/Rev | A/D Steer | Space Drift | Shift Boost | E EMP | C Cam | R Reset"
+autowrap_mode = 2
+
+[connection signal="pressed" from="UI/MenuCard/VBox/RaceBtn" to="." method="_on_race_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/MultiplayerBtn" to="." method="_on_multiplayer_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/FreeRoamBtn" to="." method="_on_free_roam_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/GarageBtn" to="." method="_on_garage_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/ConfigRow/LapsBtn" to="." method="_on_laps_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/ConfigRow/AIBtn" to="." method="_on_ai_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/ThemeBtn" to="." method="_on_theme_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/ControlsBtn" to="." method="_on_controls_pressed"]
+[connection signal="pressed" from="UI/MenuCard/VBox/QuitBtn" to="." method="_on_quit_pressed"]

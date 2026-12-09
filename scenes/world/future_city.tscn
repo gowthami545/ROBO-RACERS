@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3 uid="uid://future_city_scene"]
+
+[ext_resource type="Script" path="res://scenes/world/race_manager.gd" id="1_manager"]
+[ext_resource type="Script" path="res://scenes/world/future_city.gd" id="2_city"]
+[ext_resource type="Script" path="res://scenes/cameras/chase_camera.gd" id="3_cam"]
+[ext_resource type="PackedScene" uid="uid://race_hud_scene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+
+[node name="RaceWorld" type="Node3D"]
+script = ExtResource("1_manager")
+
+[node name="FutureCity" type="Node3D" parent="."]
+script = ExtResource("2_city")
+
+[node name="ChaseCamera" type="Camera3D" parent="."]
+far = 1600.0
+script = ExtResource("3_cam")
+
+[node name="RaceHUD" parent="." instance=ExtResource("4_hud")]

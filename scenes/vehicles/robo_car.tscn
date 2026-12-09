@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=3 uid="uid://robo_car_scene"]
+
+[ext_resource type="Script" path="res://scenes/vehicles/robo_car.gd" id="1_car"]
+[ext_resource type="Script" path="res://scenes/vehicles/robo_car_visuals.gd" id="2_visuals"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chassis"]
+size = Vector3(1.86, 0.62, 4.45)
+
+[node name="RoboCar" type="VehicleBody3D"]
+mass = 1220.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.32, 0.04)
+linear_damp = 0.04
+angular_damp = 0.15
+script = ExtResource("1_car")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0.08)
+shape = SubResource("BoxShape3D_chassis")
+
+[node name="Visuals" type="Node3D" parent="."]
+script = ExtResource("2_visuals")
+
+[node name="WheelFL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 0.54, 1.5)
+use_as_traction = true
+use_as_steering = true
+wheel_roll_influence = 0.1
+wheel_radius = 0.36
+wheel_rest_length = 0.16
+wheel_friction_slip = 3.3
+suspension_travel = 0.18
+suspension_stiffness = 75.0
+suspension_max_force = 15000.0
+damping_compression = 0.88
+damping_relaxation = 0.92
+
+[node name="WheelFR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 0.54, 1.5)
+use_as_traction = true
+use_as_steering = true
+wheel_roll_influence = 0.1
+wheel_radius = 0.36
+wheel_rest_length = 0.16
+wheel_friction_slip = 3.3
+suspension_travel = 0.18
+suspension_stiffness = 75.0
+suspension_max_force = 15000.0
+damping_compression = 0.88
+damping_relaxation = 0.92
+
+[node name="WheelRL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.57, -1.42)
+use_as_traction = true
+wheel_roll_influence = 0.12
+wheel_radius = 0.39
+wheel_rest_length = 0.16
+wheel_friction_slip = 3.1
+suspension_travel = 0.18
+suspension_stiffness = 75.0
+suspension_max_force = 15000.0
+damping_compression = 0.88
+damping_relaxation = 0.92
+
+[node name="WheelRR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0.57, -1.42)
+use_as_traction = true
+wheel_roll_influence = 0.12
+wheel_radius = 0.39
+wheel_rest_length = 0.16
+wheel_friction_slip = 3.1
+suspension_travel = 0.18
+suspension_stiffness = 75.0
+suspension_max_force = 15000.0
+damping_compression = 0.88
+damping_relaxation = 0.92

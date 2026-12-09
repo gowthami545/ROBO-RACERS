@@ -1,0 +1,54 @@
+========================================================
+  ROBO RACERS - FUTURE DRIVE  |  PLAYER & ONLINE GUIDE
+========================================================
+
+WHAT IS THIS GAME?
+  A 3D futuristic robotic sports car racing game built in Godot 4.
+  You drive cybernetic supercars equipped with:
+    * DRIFT-CHARGE CORE (Space) : Drifting around corners recharges Plasma Boost 3x faster!
+    * PLASMA BOOST (Shift)      : High-speed overdrive surge.
+    * EMP SHOCKWAVE (E)         : Uses 35% Core Energy to emit a 16m cyber pulse
+                                  that slows nearby rivals for 1.6 seconds!
+
+HOW A RACE WORKS (START TO FINISH):
+  1. Main Menu -> Pick PLAY GRAND PRIX RACE, ONLINE MULTIPLAYER, or FREE ROAM.
+  2. (Optional) Visit CAR SELECTION GARAGE to pick from 4 distinct Robo-Cars.
+  3. On the grid: Wait for the 3 - 2 - 1 - GO! countdown.
+  4. Follow the glowing GREEN checkpoint gates around the circuit.
+  5. Complete all laps (you'll see "FINAL LAP!" on the last lap).
+  6. Cross the checkered Start/Finish gantry on the final lap to trigger
+     the Victory Orbit Camera & Final Race Standings Leaderboard!
+
+HOW TO SHARE & PLAY WITH ONLINE FRIENDS:
+  A. WHAT TO SHARE WITH YOUR FRIEND:
+     Option 1 (Standalone .exe - Easiest for Friends):
+       - In Godot Editor: Editor -> Manage Export Templates -> Download & Install.
+       - Project -> Export... -> Windows Desktop -> Export Project
+         to create "build/RoboRacers_FutureDrive.exe".
+       - Send that single .exe file to your friends (no install needed!).
+     Option 2 (Zip This Project Folder):
+       - Zip the "RoboRacers" folder and send it to your friends.
+       - Your friends install Godot 4.7.2 (or open project.godot) and
+         double-click Play_RoboRacers.bat.
+
+  B. HOW TO CONNECT & RACE TOGETHER:
+     1. Host clicks ONLINE MULTIPLAYER (FRIENDS) -> HOST ONLINE RACE (port 7777).
+     2. Share your IP with friends:
+        - If the lobby says "UPnP Port 7777 UDP OPEN!", click COPY SHARE IP.
+        - If your router blocks UPnP (or uses CGNAT), both you and your friends
+          can install free Tailscale (tailscale.com) or ZeroTier, sign in,
+          and share your Tailscale/ZeroTier IP — works instantly with zero router setup!
+     3. Friends click ONLINE MULTIPLAYER (FRIENDS) -> enter Host IP + Port 7777
+        -> click JOIN FRIEND RACE -> Host clicks START ONLINE RACE!
+
+CONTROLS:
+  W / Up Arrow    : Accelerate
+  S / Down Arrow  : Brake (hold after stopping to Reverse)
+  A / D / Arrows  : Steer Left / Right
+  Space           : Handbrake Drift (Charges Boost Core!)
+  Shift           : Plasma Boost
+  E               : EMP Shockwave (Disrupts nearby rivals)
+  C               : Switch Camera (Chase / Wide / Hood / Drone)
+  R               : Reset Car to Track
+  Esc             : Pause Menu
+========================================================

@@ -1,0 +1,204 @@
+[gd_scene load_steps=6 format=3 uid="uid://garage_scene"]
+
+[ext_resource type="Script" path="res://scenes/ui/garage.gd" id="1_garage"]
+
+[sub_resource type="Environment" id="Environment_garage"]
+background_mode = 1
+background_color = Color(0.03, 0.045, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.68, 0.88, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.38
+glow_bloom = 0.06
+glow_hdr_threshold = 1.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.025, 0.035, 0.065, 1)
+metallic = 0.6
+roughness = 0.22
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(40, 40)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.03, 0.06, 0.14, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.85, 1, 0.75)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 22.0
+content_margin_top = 20.0
+content_margin_right = 22.0
+content_margin_bottom = 20.0
+
+[node name="Garage" type="Node3D"]
+script = ExtResource("1_garage")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_garage")
+
+[node name="ShowroomFloor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.27, 0)
+mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("StandardMaterial3D_floor")
+
+[node name="Turntable" type="Node3D" parent="."]
+position = Vector3(-1.35, 0, 0)
+rotation = Vector3(0, 0.55, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(1.15, 1.85, 5.7)
+rotation = Vector3(-0.20, 0.30, 0)
+fov = 48.0
+current = true
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+position = Vector3(4, 6, 5)
+rotation = Vector3(-0.68, 0.45, 0)
+light_color = Color(0.96, 0.97, 1, 1)
+light_energy = 1.75
+shadow_enabled = true
+
+[node name="RimLight" type="OmniLight3D" parent="."]
+position = Vector3(-3.8, 3.6, -3.2)
+light_color = Color(0.55, 0.88, 1, 1)
+light_energy = 2.6
+omni_range = 16.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HeaderLabel" type="Label" parent="UI"]
+offset_left = 36.0
+offset_top = 28.0
+offset_right = 540.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "CYBER GARAGE  //  CHASSIS BAY"
+
+[node name="SpecCard" type="PanelContainer" parent="UI"]
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -235.0
+offset_right = -36.0
+offset_bottom = 235.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/SpecCard"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="IndexLabel" type="Label" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.82, 0.95, 1)
+theme_override_font_sizes/font_size = 13
+text = "CHASSIS  1 / 4"
+
+[node name="CarNameLabel" type="Label" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "APEX-01 CYBERION"
+
+[node name="CarSubLabel" type="Label" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.85, 0.96, 1)
+theme_override_font_sizes/font_size = 15
+text = "Balanced Neural Interceptor"
+
+[node name="TopSpeedLabel" type="Label" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.65, 1)
+theme_override_font_sizes/font_size = 16
+text = "TOP SPEED: 245 KM/H"
+
+[node name="SpeedLbl" type="Label" parent="UI/SpecCard/VBox"]
+layout_mode = 2
+text = "TOP SPEED"
+
+[node name="SpeedBar" type="ProgressBar" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+value = 82.0
+show_percentage = false
+
+[node name="AccelLbl" type="Label" parent="UI/SpecCard/VBox"]
+layout_mode = 2
+text = "ACCELERATION"
+
+[node name="AccelBar" type="ProgressBar" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+value = 80.0
+show_percentage = false
+
+[node name="HandlingLbl" type="Label" parent="UI/SpecCard/VBox"]
+layout_mode = 2
+text = "HANDLING"
+
+[node name="HandlingBar" type="ProgressBar" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+value = 86.0
+show_percentage = false
+
+[node name="DriftLbl" type="Label" parent="UI/SpecCard/VBox"]
+layout_mode = 2
+text = "DRIFT CONTROL"
+
+[node name="DriftBar" type="ProgressBar" parent="UI/SpecCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 16)
+value = 78.0
+show_percentage = false
+
+[node name="NavRow" type="HBoxContainer" parent="UI/SpecCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PrevBtn" type="Button" parent="UI/SpecCard/VBox/NavRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
+text = "< PREV"
+
+[node name="NextBtn" type="Button" parent="UI/SpecCard/VBox/NavRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
+text = "NEXT >"
+
+[node name="SelectRaceBtn" type="Button" parent="UI/SpecCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 46)
+text = "SELECT & RACE"
+
+[node name="BackBtn" type="Button" parent="UI/SpecCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+text = "BACK TO MENU"
+
+[connection signal="pressed" from="UI/SpecCard/VBox/NavRow/PrevBtn" to="." method="_on_prev_pressed"]
+[connection signal="pressed" from="UI/SpecCard/VBox/NavRow/NextBtn" to="." method="_on_next_pressed"]
+[connection signal="pressed" from="UI/SpecCard/VBox/SelectRaceBtn" to="." method="_on_select_race_pressed"]
+[connection signal="pressed" from="UI/SpecCard/VBox/BackBtn" to="." method="_on_back_pressed"]

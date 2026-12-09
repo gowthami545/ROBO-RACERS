@@ -1,0 +1,442 @@
+[gd_scene load_steps=6 format=3 uid="uid://race_hud_scene"]
+
+[ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scenes/ui/speedometer.gd" id="2_speedo"]
+[ext_resource type="Script" path="res://scenes/ui/minimap.gd" id="3_minimap"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.03, 0.06, 0.14, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.0, 0.85, 1.0, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+bg_color = Color(0.03, 0.06, 0.14, 0.74)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.0, 0.85, 1.0, 0.55)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[node name="RaceHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="TopLeftBox" type="PanelContainer" parent="."]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 310.0
+offset_bottom = 148.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="VBox" type="VBoxContainer" parent="TopLeftBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="FlagLabel" type="Label" parent="TopLeftBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 1, 0.65, 1)
+theme_override_font_sizes/font_size = 11
+text = "GREEN FLAG"
+
+[node name="PositionLabel" type="Label" parent="TopLeftBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.65, 1)
+theme_override_font_sizes/font_size = 24
+text = "P1 / 4"
+
+[node name="LapLabel" type="Label" parent="TopLeftBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "LAP 1 / 3  |  S1"
+
+[node name="EmpLabel" type="Label" parent="TopLeftBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "EMP [E]: READY"
+
+[node name="PenaltyLabel" type="Label" parent="TopLeftBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.24, 1)
+theme_override_font_sizes/font_size = 12
+text = "TRACK LIMITS: 0/3  |  PEN: +0s"
+
+[node name="F1TowerBox" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+offset_left = 20.0
+offset_top = 158.0
+offset_right = 270.0
+offset_bottom = 274.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="TowerLabel" type="Label" parent="F1TowerBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "P1 RACER   LEADER"
+
+[node name="TopRightBox" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -330.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 112.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="VBox" type="VBoxContainer" parent="TopRightBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TimerLabel" type="Label" parent="TopRightBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "TIME 00:00.00  |  LAP 00:00.00"
+horizontal_alignment = 2
+
+[node name="BestLapLabel" type="Label" parent="TopRightBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "BEST LAP  --:--.--"
+horizontal_alignment = 2
+
+[node name="DrsLabel" type="Label" parent="TopRightBox/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.62, 0.76, 1)
+theme_override_font_sizes/font_size = 13
+text = "DRS: STANDBY"
+horizontal_alignment = 2
+
+[node name="F1LightsPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -115.0
+offset_top = 18.0
+offset_right = 115.0
+offset_bottom = 66.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="BulbsRow" type="HBoxContainer" parent="F1LightsPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Bulb1" type="ColorRect" parent="F1LightsPanel/BulbsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+color = Color(0.18, 0.06, 0.08, 1)
+
+[node name="Bulb2" type="ColorRect" parent="F1LightsPanel/BulbsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+color = Color(0.18, 0.06, 0.08, 1)
+
+[node name="Bulb3" type="ColorRect" parent="F1LightsPanel/BulbsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+color = Color(0.18, 0.06, 0.08, 1)
+
+[node name="Bulb4" type="ColorRect" parent="F1LightsPanel/BulbsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+color = Color(0.18, 0.06, 0.08, 1)
+
+[node name="Bulb5" type="ColorRect" parent="F1LightsPanel/BulbsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(24, 24)
+color = Color(0.18, 0.06, 0.08, 1)
+
+[node name="BannerLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -170.0
+offset_right = 360.0
+offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 64
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SubBannerLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -62.0
+offset_right = 360.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "NEO-METRO GP  |  DRIFT TO CHARGE CORE  |  [E] EMP PULSE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CamToastLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 24.0
+offset_right = 160.0
+offset_bottom = 56.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.82, 1)
+theme_override_font_sizes/font_size = 18
+text = "CAMERA: CHASE CAM"
+horizontal_alignment = 1
+
+[node name="Minimap" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -205.0
+offset_right = 220.0
+offset_bottom = -20.0
+grow_vertical = 0
+script = ExtResource("3_minimap")
+
+[node name="ControlsHintBox" type="PanelContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -355.0
+offset_top = -48.0
+offset_right = 355.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="ControlsHint" type="Label" parent="ControlsHintBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.92, 1, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "W/S: Drive/Rev  |  A/D: Steer  |  SPACE: Drift (Charge)  |  SHIFT: Boost  |  E: EMP  |  C: Cam  |  R: Reset"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Speedometer" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -225.0
+offset_top = -215.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("2_speedo")
+
+[node name="FinishPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -225.0
+offset_right = 310.0
+offset_bottom = 225.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="FinishPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FinishTitleLabel" type="Label" parent="FinishPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 32
+text = "VICTORY!  1ST PLACE"
+horizontal_alignment = 1
+
+[node name="FinishMetaLabel" type="Label" parent="FinishPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "TOTAL TIME: 00:00.00   |   BEST LAP: 00:00.00"
+horizontal_alignment = 1
+
+[node name="FinishHighlightsLabel" type="Label" parent="FinishPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 1, 0.65, 1)
+theme_override_font_sizes/font_size = 14
+text = "TOP SPEED: 255 KM/H  |  DRIFT: 3.4s  |  EMP HITS: 1  |  RANK: S  |  +1500 CR"
+horizontal_alignment = 1
+
+[node name="Sep1" type="HSeparator" parent="FinishPanel/VBox"]
+layout_mode = 2
+
+[node name="StandingsGrid" type="GridContainer" parent="FinishPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="Sep2" type="HSeparator" parent="FinishPanel/VBox"]
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="FinishPanel/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="RetryBtn" type="Button" parent="FinishPanel/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 42)
+text = "RACE AGAIN"
+
+[node name="ViewCarBtn" type="Button" parent="FinishPanel/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 42)
+text = "VIEW VICTORY"
+
+[node name="GarageBtn" type="Button" parent="FinishPanel/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(115, 42)
+text = "GARAGE"
+
+[node name="MenuBtn" type="Button" parent="FinishPanel/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 42)
+text = "MAIN MENU"
+
+[node name="ShowResultsBtn" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 24.0
+offset_right = 100.0
+offset_bottom = 64.0
+grow_horizontal = 2
+text = "SHOW RESULTS"
+
+[node name="PausePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -165.0
+offset_top = -135.0
+offset_right = 165.0
+offset_bottom = 135.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="PausePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="PausePanel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "RESUME"
+
+[node name="RestartBtn" type="Button" parent="PausePanel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "RESTART RACE"
+
+[node name="MenuBtn" type="Button" parent="PausePanel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "MAIN MENU"
+
+[connection signal="pressed" from="FinishPanel/VBox/Buttons/RetryBtn" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="FinishPanel/VBox/Buttons/ViewCarBtn" to="." method="_on_view_car_pressed"]
+[connection signal="pressed" from="FinishPanel/VBox/Buttons/GarageBtn" to="." method="_on_garage_pressed"]
+[connection signal="pressed" from="FinishPanel/VBox/Buttons/MenuBtn" to="." method="_on_menu_pressed"]
+[connection signal="pressed" from="ShowResultsBtn" to="." method="_on_show_results_pressed"]
+[connection signal="pressed" from="PausePanel/VBox/ResumeBtn" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="PausePanel/VBox/RestartBtn" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="PausePanel/VBox/MenuBtn" to="." method="_on_menu_pressed"]

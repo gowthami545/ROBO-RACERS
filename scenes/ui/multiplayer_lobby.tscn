@@ -1,0 +1,531 @@
+[gd_scene load_steps=8 format=3 uid="uid://mp_lobby_scene"]
+
+[ext_resource type="Script" path="res://scenes/ui/multiplayer_lobby.gd" id="1_lobby"]
+
+[sub_resource type="Environment" id="Environment_lobby"]
+background_mode = 1
+background_color = Color(0.03, 0.045, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.68, 0.88, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.38
+glow_bloom = 0.06
+glow_hdr_threshold = 1.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.04, 0.05, 0.08, 1)
+metallic = 0.5
+roughness = 0.25
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(50, 50)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.03, 0.06, 0.14, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.88, 1, 0.82)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_carbox"]
+bg_color = Color(0.05, 0.09, 0.20, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barbg"]
+bg_color = Color(0.04, 0.07, 0.14, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_barfill"]
+bg_color = Color(0, 0.9, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="MultiplayerLobby" type="Node3D"]
+script = ExtResource("1_lobby")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_lobby")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.02, 0)
+mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("StandardMaterial3D_floor")
+
+[node name="ShowcaseStage" type="Node3D" parent="."]
+position = Vector3(1.65, 0, 0)
+rotation = Vector3(0, -0.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(-1.35, 1.8, 5.65)
+rotation = Vector3(-0.18, -0.32, 0)
+fov = 48.0
+current = true
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+position = Vector3(4, 7, 5)
+rotation = Vector3(-0.68, 0.45, 0)
+light_color = Color(0.95, 0.96, 1, 1)
+light_energy = 1.65
+shadow_enabled = true
+
+[node name="RimLight" type="OmniLight3D" parent="."]
+position = Vector3(3.6, 3.8, -2.5)
+light_color = Color(0.55, 0.85, 1, 1)
+light_energy = 2.8
+omni_range = 16.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="LobbyCard" type="PanelContainer" parent="UI"]
+offset_left = 30.0
+offset_top = 16.0
+offset_right = 515.0
+offset_bottom = 704.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="UI/LobbyCard"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="Label" parent="UI/LobbyCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "ROBO RACERS"
+
+[node name="Sub" type="Label" parent="UI/LobbyCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.24, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "FUTURE DRIVE // F1 GRAND PRIX RULES EDITION"
+
+[node name="NameLbl" type="Label" parent="UI/LobbyCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.77, 0.90, 1)
+theme_override_font_sizes/font_size = 12
+text = "YOUR RACER NAME"
+
+[node name="NameInput" type="LineEdit" parent="UI/LobbyCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "RACER"
+max_length = 14
+
+[node name="CarBox" type="PanelContainer" parent="UI/LobbyCard/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_carbox")
+
+[node name="CarVBox" type="VBoxContainer" parent="UI/LobbyCard/VBox/CarBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CarRow" type="HBoxContainer" parent="UI/LobbyCard/VBox/CarBox/CarVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PrevCarBtn" type="Button" parent="UI/LobbyCard/VBox/CarBox/CarVBox/CarRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 34)
+text = "<"
+
+[node name="CarTitleBox" type="VBoxContainer" parent="UI/LobbyCard/VBox/CarBox/CarVBox/CarRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="CarLabel" type="Label" parent="UI/LobbyCard/VBox/CarBox/CarVBox/CarRow/CarTitleBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "APEX-F1 CYBERION"
+horizontal_alignment = 1
+
+[node name="CarSubLabel" type="Label" parent="UI/LobbyCard/VBox/CarBox/CarVBox/CarRow/CarTitleBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.72, 0.84, 1)
+theme_override_font_sizes/font_size = 11
+text = "Silver-Teal F1 Aero Hybrid"
+horizontal_alignment = 1
+
+[node name="NextCarBtn" type="Button" parent="UI/LobbyCard/VBox/CarBox/CarVBox/CarRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(44, 34)
+text = ">"
+
+[node name="StatsGrid" type="GridContainer" parent="UI/LobbyCard/VBox/CarBox/CarVBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="SpdLbl" type="Label" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 0)
+theme_override_colors/font_color = Color(0.72, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 11
+text = "SPEED"
+
+[node name="SpdBar" type="ProgressBar" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 8)
+theme_override_styles/background = SubResource("StyleBoxFlat_barbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_barfill")
+max_value = 100.0
+value = 84.0
+show_percentage = false
+
+[node name="AccLbl" type="Label" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 0)
+theme_override_colors/font_color = Color(0.72, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 11
+text = "ACCEL"
+
+[node name="AccBar" type="ProgressBar" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 8)
+theme_override_styles/background = SubResource("StyleBoxFlat_barbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_barfill")
+max_value = 100.0
+value = 82.0
+show_percentage = false
+
+[node name="HanLbl" type="Label" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 0)
+theme_override_colors/font_color = Color(0.72, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 11
+text = "HANDLING"
+
+[node name="HanBar" type="ProgressBar" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 8)
+theme_override_styles/background = SubResource("StyleBoxFlat_barbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_barfill")
+max_value = 100.0
+value = 88.0
+show_percentage = false
+
+[node name="DrfLbl" type="Label" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 0)
+theme_override_colors/font_color = Color(0.72, 0.83, 0.93, 1)
+theme_override_font_sizes/font_size = 11
+text = "DRIFT"
+
+[node name="DrfBar" type="ProgressBar" parent="UI/LobbyCard/VBox/CarBox/CarVBox/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+custom_minimum_size = Vector2(0, 8)
+theme_override_styles/background = SubResource("StyleBoxFlat_barbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_barfill")
+max_value = 100.0
+value = 78.0
+show_percentage = false
+
+[node name="ConnectBox" type="VBoxContainer" parent="UI/LobbyCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="CfgRow1" type="HBoxContainer" parent="UI/LobbyCard/VBox/ConnectBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ThemeBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/CfgRow1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 34)
+text = "THEME: NEO-TOKYO"
+
+[node name="LapsBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/CfgRow1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 34)
+text = "LAPS: 3"
+
+[node name="CfgRow2" type="HBoxContainer" parent="UI/LobbyCard/VBox/ConnectBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AIFillBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/CfgRow2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 34)
+text = "AI FILL: ON"
+
+[node name="CamBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/CfgRow2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 34)
+text = "GARAGE CAM"
+
+[node name="RulesBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/CfgRow2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 34)
+text = "F1 RULES"
+
+[node name="RelayLbl" type="Label" parent="UI/LobbyCard/VBox/ConnectBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.77, 0.90, 1)
+theme_override_font_sizes/font_size = 11
+text = "ROOM RELAY URL (paste your https://... link or ws://127.0.0.1:8080/ws)"
+
+[node name="RelayUrlInput" type="LineEdit" parent="UI/LobbyCard/VBox/ConnectBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ws://127.0.0.1:8080/ws"
+placeholder_text = "ws://127.0.0.1:8080/ws or https://...trycloudflare.com"
+
+[node name="MainBtns" type="HBoxContainer" parent="UI/LobbyCard/VBox/ConnectBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CreateRoomBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/MainBtns"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
+text = "CREATE ONLINE ROOM"
+
+[node name="SoloBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/MainBtns"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 40)
+text = "PLAY SOLO VS AI"
+
+[node name="JoinLbl" type="Label" parent="UI/LobbyCard/VBox/ConnectBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.77, 0.90, 1)
+theme_override_font_sizes/font_size = 12
+text = "JOIN FRIEND WITH ROOM CODE (e.g. L6LQSZ)"
+
+[node name="JoinCodeRow" type="HBoxContainer" parent="UI/LobbyCard/VBox/ConnectBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="JoinCodeInput" type="LineEdit" parent="UI/LobbyCard/VBox/ConnectBox/JoinCodeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "ENTER 6-LETTER CODE"
+max_length = 8
+
+[node name="JoinCodeBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/JoinCodeRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(105, 36)
+text = "JOIN"
+
+[node name="ToggleLanBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 28)
+text = "DIRECT IP / LAN (PORT 7777) ▾"
+
+[node name="LanBox" type="VBoxContainer" parent="UI/LobbyCard/VBox/ConnectBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="LanHostRow" type="HBoxContainer" parent="UI/LobbyCard/VBox/ConnectBox/LanBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HostPortInput" type="LineEdit" parent="UI/LobbyCard/VBox/ConnectBox/LanBox/LanHostRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(76, 0)
+text = "7777"
+
+[node name="HostBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/LanBox/LanHostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "HOST LAN/IP"
+
+[node name="LanJoinRow" type="HBoxContainer" parent="UI/LobbyCard/VBox/ConnectBox/LanBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="JoinIPInput" type="LineEdit" parent="UI/LobbyCard/VBox/ConnectBox/LanBox/LanJoinRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "127.0.0.1"
+text = "127.0.0.1"
+
+[node name="JoinPortInput" type="LineEdit" parent="UI/LobbyCard/VBox/ConnectBox/LanBox/LanJoinRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(72, 0)
+text = "7777"
+
+[node name="JoinBtn" type="Button" parent="UI/LobbyCard/VBox/ConnectBox/LanBox/LanJoinRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(96, 0)
+text = "JOIN IP"
+
+[node name="RoomBox" type="VBoxContainer" parent="UI/LobbyCard/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="RoomCodeLabel" type="Label" parent="UI/LobbyCard/VBox/RoomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "ROOM CODE: ------"
+horizontal_alignment = 1
+
+[node name="IPInfoLabel" type="Label" parent="UI/LobbyCard/VBox/RoomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Waiting for room info..."
+autowrap_mode = 2
+
+[node name="CopyIPBtn" type="Button" parent="UI/LobbyCard/VBox/RoomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "COPY CODE / SHARE INFO"
+
+[node name="RosterTitle" type="Label" parent="UI/LobbyCard/VBox/RoomBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
+text = "CONNECTED RACERS:"
+
+[node name="RosterLabel" type="Label" parent="UI/LobbyCard/VBox/RoomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.92, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "[HOST] RACER"
+
+[node name="StartRaceBtn" type="Button" parent="UI/LobbyCard/VBox/RoomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 42)
+text = "START ONLINE RACE"
+
+[node name="ReadyBtn" type="Button" parent="UI/LobbyCard/VBox/RoomBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+text = "READY: NO"
+
+[node name="LeaveBtn" type="Button" parent="UI/LobbyCard/VBox/RoomBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+text = "LEAVE ROOM"
+
+[node name="StatusLabel" type="Label" parent="UI/LobbyCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 1, 0.65, 1)
+theme_override_font_sizes/font_size = 12
+text = "Ready! Create an Online Room or enter a friend's 6-letter code."
+autowrap_mode = 2
+
+[node name="BackBtn" type="Button" parent="UI/LobbyCard/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "BACK TO MAIN MENU"
+
+[node name="RulesPanel" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = -345.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="RulesText" type="Label" parent="UI/RulesPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "ACTUAL F1 GRAND PRIX RULES:
+
+• 5 RED LIGHTS: Five red gantry lights illuminate one by one -> WAIT for LIGHTS OUT! Accelerating early gives a +5.0s Jump Start Penalty.
+• TRACK LIMITS: Leaving the asphalt edge 3 times (1/3, 2/3, 3/3) adds a +5s Time Penalty.
+• DRS ZONES: Follow within 32m of a car ahead on straight sectors for +18 km/h DRS speed!
+• ERS & EMP: Drift [SPACE] charges Boost [SHIFT]; [E] fires a 16m EMP Shockwave.
+• CHECKERED FLAG: 1st car across the final lap triggers a 15s finish countdown; results rank by Time + Penalties!"
+autowrap_mode = 2
+
+[connection signal="pressed" from="UI/LobbyCard/VBox/CarBox/CarVBox/CarRow/PrevCarBtn" to="." method="_on_prev_car_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/CarBox/CarVBox/CarRow/NextCarBtn" to="." method="_on_next_car_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/CfgRow1/ThemeBtn" to="." method="_on_theme_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/CfgRow1/LapsBtn" to="." method="_on_laps_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/CfgRow2/AIFillBtn" to="." method="_on_ai_fill_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/CfgRow2/CamBtn" to="." method="_on_cam_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/CfgRow2/RulesBtn" to="." method="_on_rules_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/MainBtns/CreateRoomBtn" to="." method="_on_create_room_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/MainBtns/SoloBtn" to="." method="_on_solo_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/JoinCodeRow/JoinCodeBtn" to="." method="_on_join_code_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/ToggleLanBtn" to="." method="_on_toggle_lan_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/LanBox/LanHostRow/HostBtn" to="." method="_on_host_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/ConnectBox/LanBox/LanJoinRow/JoinBtn" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/RoomBox/CopyIPBtn" to="." method="_on_copy_ip_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/RoomBox/StartRaceBtn" to="." method="_on_start_race_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/RoomBox/ReadyBtn" to="." method="_on_ready_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/RoomBox/LeaveBtn" to="." method="_on_leave_pressed"]
+[connection signal="pressed" from="UI/LobbyCard/VBox/BackBtn" to="." method="_on_back_pressed"]
