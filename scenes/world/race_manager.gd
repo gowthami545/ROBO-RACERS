@@ -23,6 +23,10 @@ var _lights_hold: float = 0.8
 var _jump_penalty_applied: bool = false
 var _winner_declared: bool = false
 var _finish_countdown: float = -1.0
+var _finish_counter: int = 0
+var _player_finish_is_record: bool = false
+var _player_finish_highlights: String = ""
+var _player_credits_awarded: bool = false
 
 
 func _ready() -> void:
@@ -171,6 +175,7 @@ func _init_car_race_state(car: RoboCar) -> void:
 	car.checkpoints_passed_in_lap = 0
 	car.finished = false
 	car.finish_time = 0.0
+	car.finish_order = 0
 	car.total_progress = 0.0
 	car.last_safe_transform = car.global_transform
 	car.penalty_seconds = 0.0
@@ -228,6 +233,8 @@ func _process(delta: float) -> void:
 			if _finish_countdown <= 0.0:
 				player_car.finished = true
 				player_car.finish_time = _race_time
+				_finish_counter += 1
+				player_car.finish_order = _finish_counter
 				_handle_player_finished()
 
 	_update_progress_and_hud(delta)
@@ -260,6 +267,9 @@ func _update_progress_and_hud(delta: float) -> void:
 	for car in racers:
 		if not is_instance_valid(car):
 			continue
+		if car.finished and car.finish_order == 0:
+			_finish_counter += 1
+			car.finish_order = _finish_counter
 		if car.finished and not _winner_declared and not car.is_player:
 			_announce_first_finisher(car)
 		if car.is_remote_proxy:
@@ -277,14 +287,16 @@ func _update_progress_and_hud(delta: float) -> void:
 			car.drs_active = drs
 
 			var offset := _city.get_closest_track_distance(car.global_position)
-			if car.checkpoints_passed_in_lap == 0 and offset > track_len * 0.75:
-				offset -= track_len
+			if _city.get_track_lateral_distance(car.global_position) < FutureCity.TRACK_WIDTH * 0.55:
+				car.last_safe_transform = _city.get_closest_forward_transform(car.global_position)
+			if car.checkpoints_passed_in_lap == 0 and car.next_checkpoint_idx == 1 and offset > track_len * 0.75:
+				offset = maxf(-45.0, offset - track_len)
 			elif car.checkpoints_passed_in_lap >= cp_count - 2 and offset < track_len * 0.25:
 				offset += track_len
 			car.total_progress = float(car.current_lap - 1) * track_len + offset
 
 	var sorted := _get_sorted_racers()
-	var rank := _get_player_rank()
+	var rank := _get_player_rank(sorted)
 	var current_lap_time := _race_time - float(_lap_start_times.get(player_car, 0.0))
 	var best_to_show := _player_best_lap if _player_best_lap > 0.0 else GameManager.best_lap_time
 	_hud.update_race_hud(
@@ -303,11 +315,12 @@ func _update_progress_and_hud(delta: float) -> void:
 		cp_count
 	)
 	if is_instance_valid(player_car) and player_car.finished:
-		_hud.update_finish_standings(_build_standings_data())
+		var official_time := player_car.finish_time + player_car.penalty_seconds
+		_hud.update_finish_results(rank, racers.size(), official_time, best_to_show, _build_standings_data(sorted), _player_finish_is_record, _player_finish_highlights)
 
 
-func _get_player_rank() -> int:
-	var sorted := _get_sorted_racers()
+func _get_player_rank(sorted_list: Array[RoboCar] = []) -> int:
+	var sorted := sorted_list if not sorted_list.is_empty() else _get_sorted_racers()
 	for i in range(sorted.size()):
 		if sorted[i] == player_car:
 			return i + 1
@@ -317,6 +330,16 @@ func _get_player_rank() -> int:
 func _get_sorted_racers() -> Array[RoboCar]:
 	var arr := racers.duplicate()
 	arr.sort_custom(func(a: RoboCar, b: RoboCar) -> bool:
+		if a.finished != b.finished:
+			return a.finished
+		if a.finished and b.finished:
+			var ta := a.finish_time + a.penalty_seconds
+			var tb := b.finish_time + b.penalty_seconds
+			if absf(ta - tb) > 0.001:
+				return ta < tb
+			if a.finish_order > 0 and b.finish_order > 0 and a.finish_order != b.finish_order:
+				return a.finish_order < b.finish_order
+			return a.name < b.name
 		return a.total_progress > b.total_progress
 	)
 	return arr
@@ -328,7 +351,7 @@ func _on_checkpoint_entered(car: RoboCar, idx: int) -> void:
 	if idx != car.next_checkpoint_idx:
 		return
 
-	car.last_safe_transform = _city.checkpoints[idx].global_transform
+	car.last_safe_transform = _city.get_closest_forward_transform(car.global_position)
 	car.checkpoints_passed_in_lap += 1
 
 	var cp_count := _city.checkpoints.size()
@@ -358,6 +381,8 @@ func _on_checkpoint_entered(car: RoboCar, idx: int) -> void:
 		if car.current_lap > GameManager.total_laps:
 			car.finished = true
 			car.finish_time = _race_time
+			_finish_counter += 1
+			car.finish_order = _finish_counter
 			if car.is_player:
 				_winner_declared = true
 				_handle_player_finished()
@@ -412,35 +437,38 @@ func _handle_player_finished() -> void:
 	_camera.victory_orbit = true
 	_spawn_finish_fireworks()
 	var official_time := player_car.finish_time + player_car.penalty_seconds
-	var is_new_record := GameManager.record_race_time(official_time)
+	_player_finish_is_record = GameManager.record_race_time(official_time)
 
-	var standings := _build_standings_data()
-	var player_rank := _get_player_rank()
+	var sorted := _get_sorted_racers()
+	var standings := _build_standings_data(sorted)
+	var player_rank := _get_player_rank(sorted)
 	var best_to_show := _player_best_lap if _player_best_lap > 0.0 else GameManager.best_lap_time
 
-	var cr_table := [1500, 1000, 650, 350]
-	var credits_earned: int = cr_table[mini(player_rank - 1, cr_table.size() - 1)]
-	GameManager.add_credits(credits_earned)
+	if not _player_credits_awarded:
+		_player_credits_awarded = true
+		var cr_table := [1500, 1000, 650, 350]
+		var credits_earned: int = cr_table[mini(player_rank - 1, cr_table.size() - 1)]
+		GameManager.add_credits(credits_earned)
 
-	var grade := "B"
-	if player_rank == 1 and player_car.emp_hits_landed >= 1:
-		grade = "S+"
-	elif player_rank == 1:
-		grade = "S"
-	elif player_rank <= 2:
-		grade = "A"
+		var grade := "B"
+		if player_rank == 1 and player_car.emp_hits_landed >= 1:
+			grade = "S+"
+		elif player_rank == 1:
+			grade = "S"
+		elif player_rank <= 2:
+			grade = "A"
 
-	var pen_txt := ("  |  PEN: +%ds" % int(player_car.penalty_seconds)) if player_car.penalty_seconds > 0.0 else ""
-	var highlights := "TOP SPEED: %d KM/H  |  DRIFT: %.1fs  |  EMP: %d%s  |  GRADE: %s  |  +%d CR" % [
-		int(round(player_car.max_speed_reached)),
-		player_car.total_drift_time,
-		player_car.emp_hits_landed,
-		pen_txt,
-		grade,
-		credits_earned,
-	]
+		var pen_txt := ("  |  PEN: +%ds" % int(player_car.penalty_seconds)) if player_car.penalty_seconds > 0.0 else ""
+		_player_finish_highlights = "TOP SPEED: %d KM/H  |  DRIFT: %.1fs  |  EMP: %d%s  |  GRADE: %s  |  +%d CR" % [
+			int(round(player_car.max_speed_reached)),
+			player_car.total_drift_time,
+			player_car.emp_hits_landed,
+			pen_txt,
+			grade,
+			credits_earned,
+		]
 
-	_hud.show_finish_screen(player_rank, racers.size(), official_time, best_to_show, standings, is_new_record, highlights)
+	_hud.show_finish_screen(player_rank, racers.size(), official_time, best_to_show, standings, _player_finish_is_record, _player_finish_highlights)
 
 
 func _spawn_finish_fireworks() -> void:
@@ -477,8 +505,8 @@ func _spawn_finish_fireworks() -> void:
 		add_child(gp)
 
 
-func _build_standings_data() -> Array[Dictionary]:
-	var sorted := _get_sorted_racers()
+func _build_standings_data(sorted_in: Array[RoboCar] = []) -> Array[Dictionary]:
+	var sorted := sorted_in if not sorted_in.is_empty() else _get_sorted_racers()
 	var best_lap_owner: RoboCar = null
 	var best_lap_val := 999999.0
 	for c in sorted:
@@ -504,8 +532,15 @@ func _build_standings_data() -> Array[Dictionary]:
 
 
 func _on_ws_state_received(sender_pid: int, state: Dictionary) -> void:
+	var bot_key := str(state.get("bot", ""))
+	if not bot_key.is_empty():
+		for c in racers:
+			if is_instance_valid(c) and c.name == bot_key and c.is_remote_proxy:
+				c.apply_ws_state(state)
+				return
+		return
 	for c in racers:
-		if is_instance_valid(c) and c.owner_peer_id == sender_pid and c.is_remote_proxy:
+		if is_instance_valid(c) and c.owner_peer_id == sender_pid and not c.name.begins_with("Car_AI_") and c.is_remote_proxy:
 			c.apply_ws_state(state)
 			return
 

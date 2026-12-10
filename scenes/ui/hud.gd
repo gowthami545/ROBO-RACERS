@@ -166,7 +166,10 @@ func show_finish_screen(rank: int, total_racers: int, total_time: float, best_la
 	_sub_banner_label.visible = false
 	_finish_panel.visible = true
 	_show_results_btn.visible = false
+	update_finish_results(rank, total_racers, total_time, best_lap, standings, is_new_record, highlights_text)
 
+
+func update_finish_results(rank: int, total_racers: int, total_time: float, best_lap: float, standings: Array[Dictionary], is_new_record: bool = false, highlights_text: String = "") -> void:
 	if rank == 1:
 		_finish_title.text = "VICTORY!  1ST OF %d" % total_racers
 		_finish_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.22))

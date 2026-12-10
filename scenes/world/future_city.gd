@@ -865,6 +865,20 @@ func get_spawn_transform(grid_slot: int) -> Transform3D:
 	return Transform3D(basis, origin)
 
 
+func get_closest_forward_transform(world_pos: Vector3) -> Transform3D:
+	var off := track_curve.get_closest_offset(world_pos)
+	var p := track_curve.sample_baked(off, true)
+	var p_fwd := track_curve.sample_baked(fmod(off + 2.0, track_length), true)
+	var tang := p_fwd - p
+	tang.y = 0.0
+	if tang.length_squared() < 0.0001:
+		tang = Vector3.FORWARD
+	else:
+		tang = tang.normalized()
+	var basis := Basis.looking_at(-tang, Vector3.UP)
+	return Transform3D(basis, p + Vector3(0.0, 0.38, 0.0))
+
+
 func get_closest_track_distance(world_pos: Vector3) -> float:
 	return track_curve.get_closest_offset(world_pos)
 

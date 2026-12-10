@@ -1,14 +1,14 @@
 {
   "name": "Robo Racers – Future Drive F1",
   "short_name": "RoboRacers F1",
-  "start_url": "/",
+  "start_url": "./",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#070d1d",
   "theme_color": "#00e5ff",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

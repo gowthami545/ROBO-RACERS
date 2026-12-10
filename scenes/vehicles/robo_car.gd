@@ -54,6 +54,7 @@ var next_checkpoint_idx: int = 0
 var checkpoints_passed_in_lap: int = 0
 var finished: bool = false
 var finish_time: float = 0.0
+var finish_order: int = 0
 var total_progress: float = 0.0
 var last_safe_transform: Transform3D
 var penalty_seconds: float = 0.0
@@ -441,7 +442,7 @@ func reset_to_safe_transform() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	var t := last_safe_transform
-	t.origin.y += 1.0
+	t.origin.y += 0.45
 	global_transform = t
 
 
@@ -464,11 +465,14 @@ func _update_telemetry_and_fx(delta: float, throttle: float, braking: float) -> 
 	# Simulated 6-speed cyber gearbox for tachometer & engine pitch
 	var max_kmh: float = float(spec.get("max_speed_kmh", 245.0))
 	var ratio := clampf(speed_kmh / max_kmh, 0.0, 1.15)
+	var prev_gear := current_gear
 	if forward_speed_mps < -1.0:
 		current_gear = 0  # Reverse
 		rpm_ratio = clampf(0.2 + speed_kmh / 80.0, 0.2, 0.95)
 	else:
 		current_gear = clampi(int(ratio * 5.2) + 1, 1, 6)
+		if is_player and current_gear > prev_gear and prev_gear > 0:
+			AudioManager.play_sfx("gearshift", -7.0, 1.0)
 		var gear_low := float(current_gear - 1) / 6.0
 		var gear_high := float(current_gear) / 6.0
 		var in_gear := clampf((ratio - gear_low) / maxf(0.08, gear_high - gear_low), 0.0, 1.0)
@@ -531,7 +535,7 @@ func _broadcast_net_state(delta: float) -> void:
 	_net_sync_timer = 0.0
 	if NetworkManager.is_ws_mode:
 		var yaw := atan2(global_transform.basis.z.x, global_transform.basis.z.z)
-		NetworkManager.ws_send_state({
+		var payload := {
 			"x": global_position.x,
 			"y": global_position.y,
 			"z": global_position.z,
@@ -554,7 +558,10 @@ func _broadcast_net_state(delta: float) -> void:
 			"bl": best_lap_time,
 			"car": car_index,
 			"name": racer_name,
-		})
+		}
+		if not is_player and not is_remote_proxy:
+			payload["bot"] = name
+		NetworkManager.ws_send_state(payload)
 	elif multiplayer.has_multiplayer_peer():
 		_rpc_sync_state.rpc(
 			global_position,

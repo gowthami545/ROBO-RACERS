@@ -27,6 +27,7 @@ public class RoboRelayServer
     private class PlayerConn
     {
         public string Id;
+        public string Uid = "";
         public TcpClient Client;
         public NetworkStream Stream;
         public SemaphoreSlim SendLock = new SemaphoreSlim(1, 1);
@@ -42,8 +43,10 @@ public class RoboRelayServer
         public string Code;
         public string HostId;
         public int Laps = 3;
+        public int Level = 1;
         public int Theme = 0;
-        public bool AiFill = true;
+        public int MaxPlayers = 4;
+        public bool AiFill = false;
         public bool Started = false;
         public List<string> MemberIds = new List<string>();
         public object LockObj = new object();
@@ -200,7 +203,7 @@ public class RoboRelayServer
                 Array.Reverse(ext);
                 len = BitConverter.ToInt64(ext, 0);
             }
-            if (len < 0 || len > 1048576) return null;
+            if (len < 0 || len > 8192) return null;
 
             byte[] mask = new byte[4];
             if (masked && !await ReadExact(s, mask, 4)) return null;
@@ -301,6 +304,14 @@ public class RoboRelayServer
         return def;
     }
 
+    private static string SanitizeName(string raw, string fallback)
+    {
+        if (string.IsNullOrEmpty(raw)) return fallback;
+        string cleaned = Regex.Replace(raw, "[<>&\"'`\\x00-\\x1F]", "").Trim();
+        if (cleaned.Length > 14) cleaned = cleaned.Substring(0, 14);
+        return cleaned.Length == 0 ? fallback : cleaned;
+    }
+
     private static async Task ProcessMessage(PlayerConn conn, string raw)
     {
         var js = new JavaScriptSerializer();
@@ -312,10 +323,15 @@ public class RoboRelayServer
         string type = GetStr(msg, "type", "");
         if (type == "create_room")
         {
+            if (_rooms.Count >= 200)
+            {
+                await SendJson(conn, new Dictionary<string, object> { { "type", "error" }, { "message", "Room capacity reached." } });
+                return;
+            }
             await LeaveCurrentRoom(conn);
-            conn.Name = GetStr(msg, "name", "HOST").Trim();
-            if (conn.Name.Length == 0) conn.Name = "HOST";
-            conn.CarIndex = GetInt(msg, "car", 0);
+            conn.Uid = GetStr(msg, "uid", conn.Id);
+            conn.Name = SanitizeName(GetStr(msg, "name", "HOST"), "HOST");
+            conn.CarIndex = Math.Max(0, Math.Min(3, GetInt(msg, "car", 0)));
             conn.Ready = true;
 
             string code = MakeCode();
@@ -326,8 +342,10 @@ public class RoboRelayServer
                 Code = code,
                 HostId = conn.Id,
                 Laps = GetInt(msg, "laps", 3),
+                Level = GetInt(msg, "level", 1),
                 Theme = GetInt(msg, "theme", 0),
-                AiFill = GetBool(msg, "aiFill", true)
+                MaxPlayers = Math.Max(2, Math.Min(8, GetInt(msg, "maxPlayers", 4))),
+                AiFill = GetBool(msg, "aiFill", false)
             };
             room.MemberIds.Add(conn.Id);
             _rooms[code] = room;
@@ -337,10 +355,10 @@ public class RoboRelayServer
         else if (type == "join_room")
         {
             await LeaveCurrentRoom(conn);
-            string code = GetStr(msg, "code", "").Trim().ToUpperInvariant();
-            conn.Name = GetStr(msg, "name", "RACER").Trim();
-            if (conn.Name.Length == 0) conn.Name = "RACER";
-            conn.CarIndex = GetInt(msg, "car", 0);
+            conn.Uid = GetStr(msg, "uid", conn.Id);
+            string code = Regex.Replace(GetStr(msg, "code", ""), "[^A-Za-z0-9]", "").Trim().ToUpperInvariant();
+            conn.Name = SanitizeName(GetStr(msg, "name", "RACER"), "RACER");
+            conn.CarIndex = Math.Max(0, Math.Min(3, GetInt(msg, "car", 0)));
             conn.Ready = false;
 
             RoomInfo room;
@@ -351,9 +369,18 @@ public class RoboRelayServer
             }
             lock (room.LockObj)
             {
-                if (room.MemberIds.Count >= 8)
+                for (int i = room.MemberIds.Count - 1; i >= 0; i--)
                 {
-                    SendJson(conn, new Dictionary<string, object> { { "type", "error" }, { "message", "Room is full." } }).Wait();
+                    PlayerConn prev;
+                    if (_clients.TryGetValue(room.MemberIds[i], out prev) && !string.IsNullOrEmpty(conn.Uid) && prev.Uid == conn.Uid && prev.Id != conn.Id)
+                    {
+                        if (room.HostId == prev.Id) room.HostId = conn.Id;
+                        room.MemberIds.RemoveAt(i);
+                    }
+                }
+                if (room.MemberIds.Count >= room.MaxPlayers)
+                {
+                    SendJson(conn, new Dictionary<string, object> { { "type", "error" }, { "message", "Room is full (" + room.MaxPlayers + "/" + room.MaxPlayers + " players)." } }).Wait();
                     return;
                 }
                 if (!room.MemberIds.Contains(conn.Id)) room.MemberIds.Add(conn.Id);
@@ -363,8 +390,8 @@ public class RoboRelayServer
         }
         else if (type == "update_profile")
         {
-            conn.Name = GetStr(msg, "name", conn.Name).Trim();
-            conn.CarIndex = GetInt(msg, "car", conn.CarIndex);
+            conn.Name = SanitizeName(GetStr(msg, "name", conn.Name), conn.Name);
+            conn.CarIndex = Math.Max(0, Math.Min(3, GetInt(msg, "car", conn.CarIndex)));
             conn.Ready = GetBool(msg, "ready", conn.Ready);
             RoomInfo room;
             if (!string.IsNullOrEmpty(conn.RoomCode) && _rooms.TryGetValue(conn.RoomCode, out room))
@@ -376,6 +403,7 @@ public class RoboRelayServer
             if (!string.IsNullOrEmpty(conn.RoomCode) && _rooms.TryGetValue(conn.RoomCode, out room) && room.HostId == conn.Id)
             {
                 room.Laps = GetInt(msg, "laps", room.Laps);
+                room.Level = GetInt(msg, "level", room.Level);
                 room.Theme = GetInt(msg, "theme", room.Theme);
                 room.AiFill = GetBool(msg, "aiFill", room.AiFill);
                 await BroadcastRoom(room);
@@ -394,7 +422,9 @@ public class RoboRelayServer
                     { "code", room.Code },
                     { "hostId", room.HostId },
                     { "laps", room.Laps },
+                    { "level", room.Level },
                     { "theme", room.Theme },
+                    { "maxPlayers", room.MaxPlayers },
                     { "aiFill", room.AiFill },
                     { "players", roster }
                 });
@@ -441,6 +471,7 @@ public class RoboRelayServer
                     list.Add(new Dictionary<string, object>
                     {
                         { "id", pc.Id },
+                        { "uid", pc.Uid },
                         { "name", pc.Name },
                         { "car", pc.CarIndex },
                         { "ready", pc.Ready },
@@ -461,7 +492,9 @@ public class RoboRelayServer
             { "code", room.Code },
             { "hostId", room.HostId },
             { "laps", room.Laps },
+            { "level", room.Level },
             { "theme", room.Theme },
+            { "maxPlayers", room.MaxPlayers },
             { "aiFill", room.AiFill },
             { "players", BuildRosterList(room) }
         });

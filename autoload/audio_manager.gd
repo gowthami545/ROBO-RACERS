@@ -21,6 +21,7 @@ func _ready() -> void:
 	_streams["finish"] = _build_arpeggio_wav([523.25, 659.25, 783.99, 1046.5], 0.11, 0.42)
 	_streams["ui_click"] = _build_chirp_wav(900.0, 1250.0, 0.05, 0.22)
 	_streams["boost"] = _build_chirp_wav(220.0, 740.0, 0.28, 0.32)
+	_streams["gearshift"] = _build_chirp_wav(220.0, 95.0, 0.075, 0.26)
 	_streams["emp"] = _build_chirp_wav(980.0, 140.0, 0.38, 0.40)
 	_streams["engine_loop"] = _build_engine_loop_wav()
 	_streams["tire_loop"] = _build_tire_loop_wav()
@@ -143,20 +144,26 @@ func _build_arpeggio_wav(freqs: Array, note_len: float, amp: float) -> AudioStre
 
 
 func _build_engine_loop_wav() -> AudioStreamWAV:
-	# Seamless integer-cycle futuristic electric-turbine engine hum
-	var base_freq := 64.0
+	# Seamless integer-cycle asymmetric combustion exhaust + sub-octave growl
 	var duration := 0.5  # 32 full cycles at 64 Hz -> seamless loop
 	var count := int(round(SAMPLE_RATE * duration))
 	var samples := PackedFloat32Array()
 	samples.resize(count)
+	var prev := 0.0
 	for i in range(count):
-		var t := float(i) / float(count)
-		var phase := TAU * 32.0 * t
-		var low := sin(phase) * 0.42
-		var mid := sin(phase * 2.0) * 0.28 + sin(phase * 3.0) * 0.16
-		var turbine := sin(phase * 6.0) * 0.09 + sin(phase * 8.0) * 0.05
-		var pulse := 0.88 + 0.12 * sin(TAU * 4.0 * t)
-		samples[i] = (low + mid + turbine) * pulse * 0.55
+		var cyc_pos := fmod(float(i) * 32.0 / float(count), 1.0)
+		var cyc_idx := int(float(i) * 32.0 / float(count))
+		var jitter := 0.88 + 0.07 * sin(float(cyc_idx) * 2.3) + 0.05 * cos(float(cyc_idx) * 4.7)
+		var comb := exp(-cyc_pos * 4.4) * (
+			sin(TAU * cyc_pos) * 0.56 +
+			sin(TAU * 2.0 * cyc_pos) * 0.34 +
+			sin(TAU * 3.0 * cyc_pos) * 0.18 +
+			sin(TAU * 4.5 * cyc_pos) * 0.10
+		)
+		var sub := sin(TAU * 16.0 * (float(i) / float(count))) * 0.24
+		var raw := clampf(tanh((comb * jitter + sub) * 1.45), -0.95, 0.95)
+		prev = lerpf(prev, raw, 0.72)
+		samples[i] = prev * 0.65
 	return _samples_to_wav(samples, true)
 
 

@@ -1,19 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#071024"/>
-      <stop offset="100%" stop-color="#13254a"/>
-    </linearGradient>
-    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#00f0ff"/>
-      <stop offset="100%" stop-color="#ff2bd6"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="24" fill="url(#bg)" stroke="url(#neon)" stroke-width="5"/>
-  <path d="M22 78 L38 50 L84 46 L106 64 L104 82 L24 82 Z" fill="#182a4f" stroke="#00f0ff" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M46 52 L78 49 L92 62 L44 62 Z" fill="#00f0ff" opacity="0.85"/>
-  <circle cx="39" cy="84" r="13" fill="#0b1222" stroke="#ff2bd6" stroke-width="4"/>
-  <circle cx="89" cy="84" r="13" fill="#0b1222" stroke="#00f0ff" stroke-width="4"/>
-  <path d="M18 32 L54 32" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
-  <path d="M28 22 L70 22" stroke="#ff2bd6" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="26" fill="#070d1d"/>
+  <rect x="8" y="8" width="112" height="112" rx="20" fill="none" stroke="#00e5ff" stroke-width="5"/>
+  <path d="M24 88 L42 36 L86 36 L104 88 L88 88 L79 64 L49 64 L40 88 Z" fill="#00e5ff"/>
+  <rect x="44" y="48" width="40" height="12" rx="4" fill="#ff2ed0"/>
+  <circle cx="34" cy="96" r="10" fill="#ffd53d"/>
+  <circle cx="94" cy="96" r="10" fill="#ffd53d"/>
 </svg>

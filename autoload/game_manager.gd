@@ -9,10 +9,10 @@ enum GameMode {
 const CAR_SPECS: Array[Dictionary] = [
 	{
 		"id": "apex_01",
-		"name": "APEX-F1 CYBERION",
-		"subtitle": "Silver-Teal F1 Aero Hybrid",
-		"body_color": Color(0.11, 0.16, 0.22),
-		"accent_color": Color(0.0, 0.90, 0.86),
+		"name": "APEX-F1 AMR-23",
+		"subtitle": "Emerald-Lime Ground-Effect GP",
+		"body_color": Color(0.04, 0.37, 0.33),
+		"accent_color": Color(0.83, 0.94, 0.12),
 		"trim_color": Color(0.08, 0.09, 0.12),
 		"chassis_style": 0,
 		"max_speed_kmh": 255.0,
